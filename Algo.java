@@ -42,7 +42,7 @@ import javax.imageio.ImageIO;
         static BigInteger rsaEncrypt(BigInteger m) { return power(m, e, n); }  // c = m^e mod n
         static BigInteger rsaDecrypt(BigInteger c) { return power(c, d, n); }  // m = c^d mod n
 
-        // Exponential one is slower                duh
+        // Exponential (naive) version: repeated multiplication
 
         static BigInteger slowPower(BigInteger m, BigInteger e, BigInteger n) {
             long times = e.longValueExact();
@@ -187,7 +187,17 @@ import javax.imageio.ImageIO;
                 slowMs[i] = sSum / EXPONENTS_PER_K; slowMin[i] = sMin; slowMax[i] = sMax;
                 fastMs[i] = fSum / EXPONENTS_PER_K; fastMin[i] = fMin; fastMax[i] = fMax;
 
+                System.out.printf("k=%2d bits | naive: %10.4f ms | square-and-multiply: %8.4f ms%n", k, slowMs[i], fastMs[i]);
             }
+
+            // results table (input size vs time) for the report
+            try (java.io.PrintWriter out = new java.io.PrintWriter("results.csv")) {
+                out.println("k_bits,naive_avg_ms,naive_min_ms,naive_max_ms,fast_avg_ms,fast_min_ms,fast_max_ms");
+                for (int i = 0; i < ks.length; i++)
+                    out.printf("%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f%n",
+                            ks[i], slowMs[i], slowMin[i], slowMax[i], fastMs[i], fastMin[i], fastMax[i]);
+            }
+            System.out.println("Saved results.csv and chart.png");
 
             drawLineChart(ks, slowMs, slowMin, slowMax, fastMs, fastMin, fastMax, "chart.png");
             IshowChart("chart.png");
@@ -334,4 +344,3 @@ import javax.imageio.ImageIO;
             ImageIO.write(img, "png", new File(file));
         }
     }
-
